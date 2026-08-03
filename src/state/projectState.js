@@ -2,6 +2,11 @@ const state = {
 	projectName: "Untitled Project",
 	layers: [],
 	audioTracks: [],
+	snapSettings: {
+		enabled: true,
+		gridSize: 10,
+		showGuides: true,
+	},
 	timeline: {
 		fps: 30,
 		currentFrame: 0,

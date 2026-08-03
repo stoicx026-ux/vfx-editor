@@ -52,7 +52,13 @@ function drawOverlay() {
 		return;
 	}
 
+	const snap = getProjectState().snapSettings;
+
 	overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+
+	if (snap.showGuides) {
+		drawAlignmentGuides();
+	}
 
 	if (!activeLayer) {
 		return;
@@ -121,8 +127,18 @@ function onMouseMove(event) {
 	const my = ((event.clientY - rect.top) / rect.height) * overlayCanvas.height;
 
 	if (dragMode === "move") {
-		activeLayer.transform.x = mx;
-		activeLayer.transform.y = my;
+		let newX = mx;
+		let newY = my;
+
+		const snap = getProjectState().snapSettings;
+
+		if (snap.enabled) {
+			newX = Math.round(newX / snap.gridSize) * snap.gridSize;
+			newY = Math.round(newY / snap.gridSize) * snap.gridSize;
+		}
+
+		activeLayer.transform.x = newX;
+		activeLayer.transform.y = newY;
 	}
 
 	if (dragMode === "scale") {
@@ -143,4 +159,26 @@ function onMouseMove(event) {
 function onMouseUp() {
 	dragging = false;
 	dragMode = null;
+}
+
+function drawAlignmentGuides() {
+	if (!overlayCanvas || !overlayCtx) {
+		return;
+	}
+
+	const w = overlayCanvas.width;
+	const h = overlayCanvas.height;
+
+	overlayCtx.strokeStyle = "rgba(255,255,255,0.3)";
+	overlayCtx.lineWidth = 1;
+
+	overlayCtx.beginPath();
+	overlayCtx.moveTo(w / 2, 0);
+	overlayCtx.lineTo(w / 2, h);
+	overlayCtx.stroke();
+
+	overlayCtx.beginPath();
+	overlayCtx.moveTo(0, h / 2);
+	overlayCtx.lineTo(w, h / 2);
+	overlayCtx.stroke();
 }

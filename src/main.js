@@ -20,6 +20,7 @@ import {
 	setTransformOverlayChangeHandler,
 	setActiveLayer,
 } from "./ui/transformOverlay.js";
+import { createSnapControls } from "./ui/snapControls.js";
 
 async function exportCurrentFrame(canvas) {
 	const ffmpeg = await initFFmpeg();
@@ -35,6 +36,7 @@ function bootEditor() {
 	let hasExportedInitialFrame = false;
 
 	initTransformOverlay();
+	createSnapControls();
 
 	addLayer({ id: "layer1", type: "video", zIndex: 0, color: "#0d6efd", opacity: 0.5 });
 	addLayer({ id: "layer2", type: "video", zIndex: 1, color: "#20c997", opacity: 0.5 });

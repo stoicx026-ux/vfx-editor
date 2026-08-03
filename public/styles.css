@@ -295,6 +295,29 @@ body {
 	cursor: ew-resize;
 }
 
+.snap-controls {
+	position: fixed;
+	bottom: 20px;
+	right: 20px;
+	background: #222;
+	padding: 10px;
+	border-radius: 6px;
+	color: white;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	z-index: 9999;
+}
+
+.snap-controls button {
+	padding: 6px 10px;
+	background: #444;
+	color: white;
+	border: none;
+	border-radius: 4px;
+	cursor: pointer;
+}
+
 .timeline-ruler {
 	display: grid;
 	grid-template-columns: repeat(11, minmax(0, 1fr));
