@@ -54,6 +54,7 @@ export function addAudioTrack(track) {
 		startFrame: track.startFrame || 0,
 		endFrame: track.endFrame || state.timeline.durationFrames,
 		volume: track.volume || 1,
+		waveform: track.waveform || null,
 	});
 }
 

@@ -99,9 +99,22 @@ export function renderAudioTimeline(onTimelineChange) {
 		const block = document.createElement("div");
 		block.classList.add("audio-block");
 
+		const blockWidth = (track.endFrame - track.startFrame) * frameToPx;
+
 		block.style.left = `${track.startFrame * frameToPx}px`;
-		block.style.width = `${(track.endFrame - track.startFrame) * frameToPx}px`;
+		block.style.width = `${blockWidth}px`;
 		block.dataset.trackId = track.id;
+
+		const blockCanvas = document.createElement("canvas");
+		blockCanvas.width = Math.max(1, Math.round(blockWidth));
+		blockCanvas.height = 30;
+
+		const blockCtx = blockCanvas.getContext("2d");
+		if (blockCtx) {
+			drawWaveform(blockCtx, track, blockCanvas.width, blockCanvas.height);
+		}
+
+		block.appendChild(blockCanvas);
 
 		block.addEventListener("mousedown", (event) => {
 			if (event.target instanceof HTMLElement && event.target.classList.contains("audio-resize")) {
@@ -163,6 +176,31 @@ export function renderAudioTimeline(onTimelineChange) {
 		block.appendChild(handle);
 		container.appendChild(block);
 	});
+}
+
+function drawWaveform(ctx, track, width, height) {
+	const waveform = track.waveform;
+	if (!waveform) {
+		return;
+	}
+
+	ctx.strokeStyle = "#88aaff";
+	ctx.lineWidth = 1;
+
+	ctx.beginPath();
+
+	for (let i = 0; i < waveform.length; i += 1) {
+		const x = (i / waveform.length) * width;
+		const y = height / 2 - waveform[i] * (height / 2);
+
+		if (i === 0) {
+			ctx.moveTo(x, y);
+		} else {
+			ctx.lineTo(x, y);
+		}
+	}
+
+	ctx.stroke();
 }
 
 function renderKeyframes(layer) {
