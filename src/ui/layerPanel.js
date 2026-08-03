@@ -1,76 +1,74 @@
-import { openMaskEditor, saveMask } from "./maskEditor.js";
-import { createTransformControls } from "./transformControls.js";
+import { getProjectState, normalizeZIndices } from "../state/projectState.js";
 
-export function createLayerPanel(
-	layers,
-	onMoveLayerUp,
-	onMoveLayerDown,
-	onRequestRender
-) {
-	const root = document.createElement("div");
+export function renderLayerPanel(onLayersReordered) {
+	const state = getProjectState();
+	const container = document.getElementById("layer-panel");
+	if (!container) {
+		return;
+	}
 
-	const title = document.createElement("h2");
-	title.className = "panel-title";
-	title.textContent = "Layers";
+	container.innerHTML = "";
 
-	const list = document.createElement("ul");
-	list.className = "layer-list";
+	const sortedLayers = [...state.layers].sort((a, b) => a.zIndex - b.zIndex);
 
-	const orderedForPanel = [...layers].sort((a, b) => b.zIndex - a.zIndex);
+	sortedLayers.forEach((layer) => {
+		const div = document.createElement("div");
+		div.classList.add("layer-item");
+		div.draggable = true;
+		div.dataset.layerId = layer.id;
 
-	orderedForPanel.forEach((layer) => {
-		list.append(renderLayer(layer, onMoveLayerUp, onMoveLayerDown, onRequestRender));
+		div.textContent = `${layer.type.toUpperCase()} - ${layer.id}`;
+
+		div.addEventListener("dragstart", (event) => {
+			event.dataTransfer?.setData("layerId", layer.id);
+			div.classList.add("dragging");
+		});
+
+		div.addEventListener("dragend", () => {
+			div.classList.remove("dragging");
+		});
+
+		div.addEventListener("dragover", (event) => {
+			event.preventDefault();
+			div.classList.add("drag-over");
+		});
+
+		div.addEventListener("dragleave", () => {
+			div.classList.remove("drag-over");
+		});
+
+		div.addEventListener("drop", (event) => {
+			event.preventDefault();
+			div.classList.remove("drag-over");
+
+			const draggedId = event.dataTransfer?.getData("layerId");
+			const targetId = layer.id;
+			if (!draggedId) {
+				return;
+			}
+
+			reorderLayers(draggedId, targetId);
+			renderLayerPanel(onLayersReordered);
+			onLayersReordered?.();
+		});
+
+		container.appendChild(div);
 	});
-
-	root.append(title, list);
-	return root;
 }
 
-function renderLayer(layer, onMoveLayerUp, onMoveLayerDown, onRequestRender) {
-	const item = document.createElement("li");
-	item.className = "layer-item";
+function reorderLayers(draggedId, targetId) {
+	const state = getProjectState();
 
-	const label = document.createElement("span");
-	label.textContent = `${layer.id} (z:${layer.zIndex})`;
+	const dragged = state.layers.find((layer) => layer.id === draggedId);
+	const target = state.layers.find((layer) => layer.id === targetId);
 
-	const controls = document.createElement("div");
-	controls.className = "layer-controls";
+	if (!dragged || !target) {
+		return;
+	}
 
-	const upButton = document.createElement("button");
-	upButton.type = "button";
-	upButton.className = "layer-control-btn";
-	upButton.textContent = "⬆";
-	upButton.onclick = () => onMoveLayerUp(layer.id);
+	const temp = dragged.zIndex;
+	dragged.zIndex = target.zIndex;
+	target.zIndex = temp;
 
-	const downButton = document.createElement("button");
-	downButton.type = "button";
-	downButton.className = "layer-control-btn";
-	downButton.textContent = "⬇";
-	downButton.onclick = () => onMoveLayerDown(layer.id);
-
-	const maskButton = document.createElement("button");
-	maskButton.type = "button";
-	maskButton.className = "layer-control-btn";
-	maskButton.textContent = "Mask";
-	maskButton.onclick = () => openMaskEditor(layer.id);
-
-	const saveMaskButton = document.createElement("button");
-	saveMaskButton.type = "button";
-	saveMaskButton.className = "layer-control-btn";
-	saveMaskButton.textContent = "Save Mask";
-	saveMaskButton.onclick = () => {
-		saveMask();
-		onRequestRender?.();
-	};
-
-	const transformButton = document.createElement("button");
-	transformButton.type = "button";
-	transformButton.className = "layer-control-btn";
-	transformButton.textContent = "Transform";
-	transformButton.onclick = () => createTransformControls(layer.id, onRequestRender);
-
-	controls.append(upButton, downButton, maskButton, saveMaskButton, transformButton);
-	item.append(label, controls);
-
-	return item;
+	normalizeZIndices();
 }

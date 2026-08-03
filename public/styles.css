@@ -43,6 +43,14 @@ body {
 	padding: 12px;
 }
 
+.layer-panel {
+	width: 250px;
+	background: #1e1e1e;
+	padding: 10px;
+	border-right: 2px solid #333;
+	overflow-y: auto;
+}
+
 .preview {
 	display: grid;
 	place-items: center;
@@ -87,14 +95,22 @@ body {
 }
 
 .layer-item {
+	background: #2a2a2a;
+	color: white;
 	padding: 8px 10px;
+	margin-bottom: 6px;
 	border-radius: 6px;
 	border: 1px solid var(--border);
-	background: #121a25;
 	font-size: 0.9rem;
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
+	cursor: grab;
+}
+
+.layer-item.dragging {
+	opacity: 0.4;
+}
+
+.layer-item.drag-over {
+	border: 2px dashed #fff;
 }
 
 .layer-controls {

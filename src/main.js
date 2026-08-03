@@ -1,4 +1,4 @@
-import { createLayerPanel } from "./ui/layerPanel.js";
+import { renderLayerPanel } from "./ui/layerPanel.js";
 import { createTimeline } from "./ui/timeline.js";
 import { createPreviewWindow } from "./ui/previewWindow.js";
 import {
@@ -14,8 +14,6 @@ import { initFFmpeg, exportFramesToVideo } from "./utils/ffmpeg.js";
 import {
 	addLayer,
 	getLayersSortedByZIndex,
-	moveLayerDown,
-	moveLayerUp,
 } from "./state/projectState.js";
 
 async function exportCurrentFrame(canvas) {
@@ -39,23 +37,7 @@ function bootEditor() {
 	const renderEditor = () => {
 		const layers = getLayersSortedByZIndex();
 
-		if (layerPanel) {
-			layerPanel.textContent = "";
-			layerPanel.append(
-				createLayerPanel(
-					layers,
-					(layerId) => {
-						moveLayerUp(layerId);
-						renderEditor();
-					},
-					(layerId) => {
-						moveLayerDown(layerId);
-						renderEditor();
-					},
-					renderEditor
-				)
-			);
-		}
+		renderLayerPanel(renderEditor);
 
 		if (preview) {
 			preview.textContent = "";
