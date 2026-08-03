@@ -1,5 +1,7 @@
 import { getProjectState } from "../state/projectState.js";
+import { addToRenderQueue } from "../state/projectState.js";
 import { EXPORT_PRESETS } from "../export/presets.js";
+import { processRenderQueue } from "../export/renderQueue.js";
 
 export function createExportSettingsUI() {
 	const state = getProjectState();
@@ -38,6 +40,21 @@ export function createExportSettingsUI() {
 
 	container.appendChild(label);
 	container.appendChild(select);
+
+	const queueButton = document.createElement("button");
+	queueButton.textContent = "Add to Render Queue";
+	queueButton.onclick = () => {
+		addToRenderQueue(structuredClone(state.exportSettings));
+	};
+
+	const processButton = document.createElement("button");
+	processButton.textContent = "Process Queue";
+	processButton.onclick = async () => {
+		await processRenderQueue();
+	};
+
+	container.appendChild(queueButton);
+	container.appendChild(processButton);
 
 	document.body.appendChild(container);
 }

@@ -23,11 +23,19 @@ export function renderCompositeFrame(compositor, context, width, height) {
 	);
 	const state = getProjectState();
 	const frame = state.timeline.currentFrame;
-	const anySolo = state.layers.some((layer) => layer.solo);
+	const anySolo =
+		state.layers.some((layer) => layer.solo) ||
+		state.layerGroups.some((group) => group.solo);
 	let drawIndex = 0;
 
 	orderedLayers.forEach((layer) => {
-		if (anySolo && !layer.solo) {
+		const group = findGroupForLayer(state, layer.id);
+
+		if (anySolo && !layer.solo && !(group && group.solo)) {
+			return;
+		}
+
+		if (group && !group.visible) {
 			return;
 		}
 
@@ -41,7 +49,25 @@ export function renderCompositeFrame(compositor, context, width, height) {
 
 		const layerFrame = createLayerFrame(layer, drawIndex, width, height);
 		drawIndex += 1;
-		drawLayer(context, layer, layerFrame, frame);
+
+		if (group) {
+			context.save();
+			applyTransforms(context, { transform: group.transform });
+		}
+
+		if (state.motionBlur.enabled) {
+			const samples = Math.max(1, state.motionBlur.samples);
+			for (let i = 0; i < samples; i += 1) {
+				const subFrame = frame + i / samples;
+				drawLayerWithSubframe(context, layer, layerFrame, subFrame, samples);
+			}
+		} else {
+			drawLayer(context, layer, layerFrame, frame);
+		}
+
+		if (group) {
+			context.restore();
+		}
 	});
 
 	context.globalAlpha = 1;
@@ -49,35 +75,65 @@ export function renderCompositeFrame(compositor, context, width, height) {
 
 export function drawLayer(ctx, layer, imageFrame, timelineFrame) {
 	ctx.save();
+	const resolved = resolveLayerState(layer, timelineFrame);
+
+	applyTransforms(ctx, { transform: resolved.transform });
+	ctx.globalAlpha = resolved.opacity;
+	ctx.drawImage(imageFrame, 0, 0);
+
+	applyMaskToFrame(ctx, { ...layer, transform: resolved.transform });
+
+	ctx.restore();
+}
+
+function drawLayerWithSubframe(ctx, layer, imageFrame, subFrame, sampleCount) {
+	ctx.save();
+	const resolved = resolveLayerState(layer, subFrame);
+
+	applyTransforms(ctx, { transform: resolved.transform });
+	ctx.globalAlpha = resolved.opacity / sampleCount;
+	ctx.drawImage(imageFrame, 0, 0);
+
+	applyMaskToFrame(ctx, { ...layer, transform: resolved.transform });
+
+	ctx.restore();
+}
+
+function resolveLayerState(layer, timelineFrame) {
+	const transform = {
+		x: layer.transform.x,
+		y: layer.transform.y,
+		scale: layer.transform.scale,
+		rotation: layer.transform.rotation,
+	};
+	let opacity = layer.opacity;
 
 	const pos = getInterpolatedValue(layer, "position", timelineFrame);
 	if (pos) {
-		layer.transform.x = pos.x;
-		layer.transform.y = pos.y;
+		transform.x = pos.x;
+		transform.y = pos.y;
 	}
 
 	const scale = getInterpolatedValue(layer, "scale", timelineFrame);
 	if (scale) {
-		layer.transform.scale = scale.value;
+		transform.scale = scale.value;
 	}
 
 	const rotation = getInterpolatedValue(layer, "rotation", timelineFrame);
 	if (rotation) {
-		layer.transform.rotation = rotation.value;
+		transform.rotation = rotation.value;
 	}
 
-	const opacity = getInterpolatedValue(layer, "opacity", timelineFrame);
-	if (opacity) {
-		layer.opacity = opacity.value;
+	const opacityValue = getInterpolatedValue(layer, "opacity", timelineFrame);
+	if (opacityValue) {
+		opacity = opacityValue.value;
 	}
 
-	applyTransforms(ctx, layer);
-	ctx.globalAlpha = layer.opacity;
-	ctx.drawImage(imageFrame, 0, 0);
+	return { transform, opacity };
+}
 
-	applyMaskToFrame(ctx, layer);
-
-	ctx.restore();
+function findGroupForLayer(state, layerId) {
+	return state.layerGroups.find((group) => group.layers.includes(layerId)) || null;
 }
 
 function createLayerFrame(layer, index, width, height) {

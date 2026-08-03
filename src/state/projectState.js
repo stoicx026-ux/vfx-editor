@@ -1,7 +1,13 @@
 const state = {
 	projectName: "Untitled Project",
 	layers: [],
+	layerGroups: [],
 	audioTracks: [],
+	motionBlur: {
+		enabled: true,
+		samples: 8,
+	},
+	renderQueue: [],
 	exportSettings: {
 		resolution: { width: 1920, height: 1080 },
 		fps: 30,
@@ -33,6 +39,7 @@ export function addLayer(layer) {
 	state.layers.push({
 		id: layer.id || `layer-${Date.now()}`,
 		type: layer.type || "video",
+		groupId: layer.groupId || null,
 		zIndex,
 		transform: layer.transform || { x: 0, y: 0, scale: 1, rotation: 0 },
 		mask: layer.mask || null,
@@ -56,6 +63,34 @@ export function addLayer(layer) {
 	});
 }
 
+export function addLayerGroup(name) {
+	state.layerGroups.push({
+		id: `group-${Date.now()}`,
+		name,
+		layers: [],
+		expanded: true,
+		visible: true,
+		solo: false,
+		transform: { x: 0, y: 0, scale: 1, rotation: 0 },
+	});
+}
+
+export function addLayerToGroup(layerId, groupId) {
+	const group = state.layerGroups.find((candidate) => candidate.id === groupId);
+	if (!group) {
+		return;
+	}
+
+	if (!group.layers.includes(layerId)) {
+		group.layers.push(layerId);
+	}
+
+	const layer = state.layers.find((candidate) => candidate.id === layerId);
+	if (layer) {
+		layer.groupId = groupId;
+	}
+}
+
 export function addAudioTrack(track) {
 	state.audioTracks.push({
 		id: track.id || `audio-${Date.now()}`,
@@ -63,7 +98,16 @@ export function addAudioTrack(track) {
 		startFrame: track.startFrame || 0,
 		endFrame: track.endFrame || state.timeline.durationFrames,
 		volume: track.volume || 1,
+		volumeKeyframes: [],
 		waveform: track.waveform || null,
+	});
+}
+
+export function addToRenderQueue(settings) {
+	state.renderQueue.push({
+		id: `render-${Date.now()}`,
+		settings,
+		status: "pending",
 	});
 }
 

@@ -1,4 +1,5 @@
 import { getProjectState } from "../state/projectState.js";
+import { getVolumeAtFrame } from "./keyframes.js";
 
 let audioCtx = null;
 let activeSources = [];
@@ -26,7 +27,7 @@ export function playFrameAudio() {
 		source.buffer = track.buffer;
 
 		const gainNode = audioCtx.createGain();
-		gainNode.gain.value = track.volume;
+		gainNode.gain.value = getVolumeAtFrame(track, frame);
 
 		source.connect(gainNode).connect(audioCtx.destination);
 

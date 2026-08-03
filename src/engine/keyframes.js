@@ -50,3 +50,35 @@ export function getInterpolatedValue(layer, property, frame) {
 
 	return null;
 }
+
+export function addVolumeKeyframe(track, frame, value) {
+	track.volumeKeyframes.push({ frame, value });
+	track.volumeKeyframes.sort((a, b) => a.frame - b.frame);
+}
+
+export function getVolumeAtFrame(track, frame) {
+	const keyframes = track.volumeKeyframes;
+	if (keyframes.length === 0) {
+		return track.volume;
+	}
+
+	if (frame <= keyframes[0].frame) {
+		return keyframes[0].value;
+	}
+
+	if (frame >= keyframes[keyframes.length - 1].frame) {
+		return keyframes[keyframes.length - 1].value;
+	}
+
+	for (let i = 0; i < keyframes.length - 1; i += 1) {
+		const k1 = keyframes[i];
+		const k2 = keyframes[i + 1];
+
+		if (frame >= k1.frame && frame <= k2.frame) {
+			const t = (frame - k1.frame) / (k2.frame - k1.frame);
+			return k1.value + (k2.value - k1.value) * t;
+		}
+	}
+
+	return track.volume;
+}

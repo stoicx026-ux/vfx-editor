@@ -51,6 +51,33 @@ body {
 	overflow-y: auto;
 }
 
+.layer-panel-toolbar {
+	display: flex;
+	justify-content: flex-end;
+	margin-bottom: 8px;
+}
+
+.layer-group {
+	border: 1px solid #3a3a3a;
+	border-radius: 6px;
+	padding: 6px;
+	margin-bottom: 8px;
+	background: #232323;
+}
+
+.layer-group-header {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 6px;
+}
+
+.layer-group-list {
+	display: grid;
+	gap: 6px;
+	padding-left: 8px;
+}
+
 .preview {
 	display: grid;
 	place-items: center;
@@ -349,6 +376,15 @@ body {
 	border: 1px solid #555;
 	background: #333;
 	color: #fff;
+}
+
+.export-settings button {
+	padding: 6px 10px;
+	background: #444;
+	color: white;
+	border: none;
+	border-radius: 4px;
+	cursor: pointer;
 }
 
 .easing-controls {
