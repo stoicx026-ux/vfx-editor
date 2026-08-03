@@ -7,6 +7,10 @@ import {
 	addLayerToComposite,
 	renderCompositeFrame,
 } from "./engine/compositor.js";
+import {
+	initBackgroundRemovalModel,
+	removeBackgroundFromFrame,
+} from "./engine/backgroundRemoval.js";
 
 function bootEditor() {
 	const layerPanel = document.getElementById("layer-panel");
@@ -35,6 +39,16 @@ function bootEditor() {
 				previewWindow.canvas.width,
 				previewWindow.canvas.height
 			);
+
+			const frame = ctx.getImageData(
+				0,
+				0,
+				previewWindow.canvas.width,
+				previewWindow.canvas.height
+			);
+			const model = initBackgroundRemovalModel();
+			const cutout = removeBackgroundFromFrame(model, frame);
+			ctx.putImageData(cutout, 0, 0);
 		}
 
 		const maskEditor = createMaskEditor();
