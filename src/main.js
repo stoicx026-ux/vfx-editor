@@ -51,7 +51,8 @@ function bootEditor() {
 					(layerId) => {
 						moveLayerDown(layerId);
 						renderEditor();
-					}
+					},
+					renderEditor
 				)
 			);
 		}

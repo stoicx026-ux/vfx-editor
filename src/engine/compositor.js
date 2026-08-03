@@ -1,4 +1,5 @@
 import { applyMaskToFrame } from "./maskProcessor.js";
+import { applyTransforms } from "./transforms.js";
 
 export function createCompositor() {
 	return {
@@ -20,16 +21,37 @@ export function renderCompositeFrame(compositor, context, width, height) {
 	);
 
 	orderedLayers.forEach((layer, index) => {
-		drawLayer(context, layer, index, width, height);
+		const frame = createLayerFrame(layer, index, width, height);
+		drawLayer(context, layer, frame);
 	});
 
 	context.globalAlpha = 1;
 }
 
-function drawLayer(ctx, layer, index, width, height) {
-	ctx.fillStyle = layer.color || `hsl(${index * 55} 75% 50%)`;
+export function drawLayer(ctx, layer, frame) {
+	ctx.save();
+
+	applyTransforms(ctx, layer);
 	ctx.globalAlpha = layer.opacity ?? 0.6;
-	ctx.fillRect(30 + index * 20, 30 + index * 14, width / 2, height / 3);
+	ctx.drawImage(frame, 0, 0);
 
 	applyMaskToFrame(ctx, layer);
+
+	ctx.restore();
+}
+
+function createLayerFrame(layer, index, width, height) {
+	const frame = document.createElement("canvas");
+	frame.width = width;
+	frame.height = height;
+
+	const frameCtx = frame.getContext("2d");
+	if (!frameCtx) {
+		return frame;
+	}
+
+	frameCtx.fillStyle = layer.color || `hsl(${index * 55} 75% 50%)`;
+	frameCtx.fillRect(30 + index * 20, 30 + index * 14, width / 2, height / 3);
+
+	return frame;
 }

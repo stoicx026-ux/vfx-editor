@@ -121,6 +121,36 @@ body {
 	cursor: crosshair;
 }
 
+.transform-controls {
+	position: fixed;
+	right: 16px;
+	top: 78px;
+	z-index: 1100;
+	min-width: 180px;
+	display: grid;
+	gap: 8px;
+	padding: 10px;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	background: #132032;
+}
+
+.transform-controls > div {
+	display: grid;
+	grid-template-columns: 68px 1fr;
+	align-items: center;
+	gap: 8px;
+}
+
+.transform-controls input {
+	width: 100%;
+	padding: 4px 6px;
+	border-radius: 4px;
+	border: 1px solid var(--border);
+	background: #0e1826;
+	color: var(--text);
+}
+
 .timeline-ruler {
 	display: grid;
 	grid-template-columns: repeat(11, minmax(0, 1fr));

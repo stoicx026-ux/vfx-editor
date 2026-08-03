@@ -1,6 +1,12 @@
 import { openMaskEditor, saveMask } from "./maskEditor.js";
+import { createTransformControls } from "./transformControls.js";
 
-export function createLayerPanel(layers, onMoveLayerUp, onMoveLayerDown) {
+export function createLayerPanel(
+	layers,
+	onMoveLayerUp,
+	onMoveLayerDown,
+	onRequestRender
+) {
 	const root = document.createElement("div");
 
 	const title = document.createElement("h2");
@@ -13,14 +19,14 @@ export function createLayerPanel(layers, onMoveLayerUp, onMoveLayerDown) {
 	const orderedForPanel = [...layers].sort((a, b) => b.zIndex - a.zIndex);
 
 	orderedForPanel.forEach((layer) => {
-		list.append(renderLayer(layer, onMoveLayerUp, onMoveLayerDown));
+		list.append(renderLayer(layer, onMoveLayerUp, onMoveLayerDown, onRequestRender));
 	});
 
 	root.append(title, list);
 	return root;
 }
 
-function renderLayer(layer, onMoveLayerUp, onMoveLayerDown) {
+function renderLayer(layer, onMoveLayerUp, onMoveLayerDown, onRequestRender) {
 	const item = document.createElement("li");
 	item.className = "layer-item";
 
@@ -52,9 +58,18 @@ function renderLayer(layer, onMoveLayerUp, onMoveLayerDown) {
 	saveMaskButton.type = "button";
 	saveMaskButton.className = "layer-control-btn";
 	saveMaskButton.textContent = "Save Mask";
-	saveMaskButton.onclick = () => saveMask();
+	saveMaskButton.onclick = () => {
+		saveMask();
+		onRequestRender?.();
+	};
 
-	controls.append(upButton, downButton, maskButton, saveMaskButton);
+	const transformButton = document.createElement("button");
+	transformButton.type = "button";
+	transformButton.className = "layer-control-btn";
+	transformButton.textContent = "Transform";
+	transformButton.onclick = () => createTransformControls(layer.id, onRequestRender);
+
+	controls.append(upButton, downButton, maskButton, saveMaskButton, transformButton);
 	item.append(label, controls);
 
 	return item;
