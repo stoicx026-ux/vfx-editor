@@ -11,6 +11,16 @@ import {
 	initBackgroundRemovalModel,
 	removeBackgroundFromFrame,
 } from "./engine/backgroundRemoval.js";
+import { initFFmpeg, exportFramesToVideo } from "./utils/ffmpeg.js";
+
+async function exportCurrentFrame(canvas) {
+	const ffmpeg = await initFFmpeg();
+	const frame = canvas.toDataURL("image/png");
+	const result = await exportFramesToVideo(ffmpeg, [frame], {
+		fileName: "preview-export.mp4",
+	});
+	return result;
+}
 
 function bootEditor() {
 	const layerPanel = document.getElementById("layer-panel");
@@ -53,6 +63,8 @@ function bootEditor() {
 
 		const maskEditor = createMaskEditor();
 		preview.append(maskEditor);
+
+		void exportCurrentFrame(previewWindow.canvas);
 	}
 
 	if (timeline) {
