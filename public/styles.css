@@ -59,6 +59,18 @@ body {
 	width: min(100%, 700px);
 }
 
+.preview-window {
+	width: min(100%, 700px);
+	margin-bottom: 12px;
+}
+
+.preview-canvas {
+	width: 100%;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	background: #0a0f17;
+}
+
 .mask-canvas {
 	width: 100%;
 	border: 1px solid var(--border);

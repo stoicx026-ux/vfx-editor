@@ -1,6 +1,12 @@
 import { createMaskEditor } from "./ui/maskEditor.js";
 import { createLayerPanel } from "./ui/layerPanel.js";
 import { createTimeline } from "./ui/timeline.js";
+import { createPreviewWindow } from "./ui/previewWindow.js";
+import {
+	createCompositor,
+	addLayerToComposite,
+	renderCompositeFrame,
+} from "./engine/compositor.js";
 
 function bootEditor() {
 	const layerPanel = document.getElementById("layer-panel");
@@ -14,7 +20,25 @@ function bootEditor() {
 
 	if (preview) {
 		preview.textContent = "";
-		preview.append(createMaskEditor());
+		const previewWindow = createPreviewWindow();
+		preview.append(previewWindow.root);
+
+		const compositor = createCompositor();
+		addLayerToComposite(compositor, { color: "#0d6efd", opacity: 0.5 });
+		addLayerToComposite(compositor, { color: "#20c997", opacity: 0.5 });
+
+		const ctx = previewWindow.canvas.getContext("2d");
+		if (ctx) {
+			renderCompositeFrame(
+				compositor,
+				ctx,
+				previewWindow.canvas.width,
+				previewWindow.canvas.height
+			);
+		}
+
+		const maskEditor = createMaskEditor();
+		preview.append(maskEditor);
 	}
 
 	if (timeline) {
