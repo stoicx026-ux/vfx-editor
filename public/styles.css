@@ -1,0 +1,49 @@
+:root {
+	--bg: #10161f;
+	--panel: #1b2532;
+	--border: #2e3f55;
+	--text: #e7eef7;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	font-family: "Segoe UI", Tahoma, sans-serif;
+	background: radial-gradient(circle at top left, #1c2a3b, var(--bg) 55%);
+	color: var(--text);
+	min-height: 100vh;
+}
+
+.app-header {
+	padding: 14px 20px;
+	border-bottom: 1px solid var(--border);
+}
+
+.app-header h1 {
+	margin: 0;
+	font-size: 1.1rem;
+	letter-spacing: 0.06em;
+}
+
+.app-layout {
+	display: grid;
+	grid-template-columns: 260px 1fr 300px;
+	gap: 10px;
+	padding: 10px;
+	height: calc(100vh - 60px);
+}
+
+.panel {
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	background: color-mix(in oklab, var(--panel) 92%, black 8%);
+	padding: 12px;
+}
+
+.preview {
+	display: grid;
+	place-items: center;
+}
