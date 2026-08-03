@@ -33,7 +33,18 @@ export function renderLayerPanel(onLayersReordered) {
 			setActiveLayer(layer.id);
 		};
 
-		controls.appendChild(selectButton);
+		const eyeButton = document.createElement("button");
+		eyeButton.type = "button";
+		eyeButton.className = "layer-control-btn";
+		eyeButton.textContent = layer.visible ? "👁️" : "🚫";
+		eyeButton.onclick = (event) => {
+			event.stopPropagation();
+			layer.visible = !layer.visible;
+			renderLayerPanel(onLayersReordered);
+			onLayersReordered?.();
+		};
+
+		controls.append(selectButton, eyeButton);
 		div.append(label, controls);
 
 		div.addEventListener("dragstart", (event) => {

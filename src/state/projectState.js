@@ -30,6 +30,7 @@ export function addLayer(layer) {
 		opacity: layer.opacity,
 		startFrame: layer.startFrame || 0,
 		endFrame: layer.endFrame || state.timeline.durationFrames,
+		visible: layer.visible !== undefined ? layer.visible : true,
 	});
 }
 

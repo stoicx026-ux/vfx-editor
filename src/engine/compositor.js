@@ -24,6 +24,10 @@ export function renderCompositeFrame(compositor, context, width, height) {
 	const frame = state.timeline.currentFrame;
 
 	orderedLayers.forEach((layer, index) => {
+		if (!layer.visible) {
+			return;
+		}
+
 		if (frame < layer.startFrame || frame > layer.endFrame) {
 			return;
 		}
