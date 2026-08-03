@@ -65,3 +65,19 @@ body {
 	border-radius: 8px;
 	background: #0a0f17;
 }
+
+.layer-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: 8px;
+}
+
+.layer-item {
+	padding: 8px 10px;
+	border-radius: 6px;
+	border: 1px solid var(--border);
+	background: #121a25;
+	font-size: 0.9rem;
+}
