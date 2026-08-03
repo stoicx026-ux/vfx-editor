@@ -168,6 +168,10 @@ body {
 	cursor: pointer;
 }
 
+.layer-item button:hover {
+	background: #555;
+}
+
 .mask-editor-canvas {
 	position: fixed;
 	inset: 0;

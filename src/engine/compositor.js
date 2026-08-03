@@ -23,8 +23,14 @@ export function renderCompositeFrame(compositor, context, width, height) {
 	);
 	const state = getProjectState();
 	const frame = state.timeline.currentFrame;
+	const anySolo = state.layers.some((layer) => layer.solo);
+	let drawIndex = 0;
 
-	orderedLayers.forEach((layer, index) => {
+	orderedLayers.forEach((layer) => {
+		if (anySolo && !layer.solo) {
+			return;
+		}
+
 		if (!layer.visible) {
 			return;
 		}
@@ -33,7 +39,8 @@ export function renderCompositeFrame(compositor, context, width, height) {
 			return;
 		}
 
-		const layerFrame = createLayerFrame(layer, index, width, height);
+		const layerFrame = createLayerFrame(layer, drawIndex, width, height);
+		drawIndex += 1;
 		drawLayer(context, layer, layerFrame, frame);
 	});
 

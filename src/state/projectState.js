@@ -37,6 +37,7 @@ export function addLayer(layer) {
 		startFrame: layer.startFrame || 0,
 		endFrame: layer.endFrame || state.timeline.durationFrames,
 		visible: layer.visible !== undefined ? layer.visible : true,
+		solo: false,
 		keyframes: {
 			position: [],
 			scale: [],

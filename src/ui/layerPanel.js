@@ -44,7 +44,19 @@ export function renderLayerPanel(onLayersReordered) {
 			onLayersReordered?.();
 		};
 
-		controls.append(selectButton, eyeButton);
+		const soloButton = document.createElement("button");
+		soloButton.type = "button";
+		soloButton.className = "layer-control-btn";
+		soloButton.textContent = layer.solo ? "S" : "•";
+		soloButton.title = "Solo Layer";
+		soloButton.onclick = (event) => {
+			event.stopPropagation();
+			layer.solo = !layer.solo;
+			renderLayerPanel(onLayersReordered);
+			onLayersReordered?.();
+		};
+
+		controls.append(selectButton, eyeButton, soloButton);
 		div.append(label, controls);
 
 		div.addEventListener("dragstart", (event) => {
