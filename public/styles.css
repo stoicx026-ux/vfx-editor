@@ -56,6 +56,34 @@ body {
 	place-items: center;
 }
 
+.preview-stage {
+	position: relative;
+	width: min(100%, 900px);
+	aspect-ratio: 16 / 9;
+}
+
+#preview-canvas,
+#transform-overlay {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	background: #0a0f17;
+}
+
+#transform-overlay {
+	pointer-events: none;
+	background: transparent;
+}
+
+#transform-overlay.active {
+	pointer-events: auto;
+	cursor: move;
+}
+
 .panel-title {
 	margin: 0 0 8px;
 	font-size: 0.85rem;
@@ -103,6 +131,9 @@ body {
 	border: 1px solid var(--border);
 	font-size: 0.9rem;
 	cursor: grab;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
 }
 
 .layer-item.dragging {

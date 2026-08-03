@@ -1,4 +1,5 @@
 import { getProjectState, normalizeZIndices } from "../state/projectState.js";
+import { setActiveLayer } from "./transformOverlay.js";
 
 export function renderLayerPanel(onLayersReordered) {
 	const state = getProjectState();
@@ -17,7 +18,23 @@ export function renderLayerPanel(onLayersReordered) {
 		div.draggable = true;
 		div.dataset.layerId = layer.id;
 
-		div.textContent = `${layer.type.toUpperCase()} - ${layer.id}`;
+		const label = document.createElement("span");
+		label.textContent = `${layer.type.toUpperCase()} - ${layer.id}`;
+
+		const controls = document.createElement("div");
+		controls.className = "layer-controls";
+
+		const selectButton = document.createElement("button");
+		selectButton.type = "button";
+		selectButton.className = "layer-control-btn";
+		selectButton.textContent = "Select";
+		selectButton.onclick = (event) => {
+			event.stopPropagation();
+			setActiveLayer(layer.id);
+		};
+
+		controls.appendChild(selectButton);
+		div.append(label, controls);
 
 		div.addEventListener("dragstart", (event) => {
 			event.dataTransfer?.setData("layerId", layer.id);

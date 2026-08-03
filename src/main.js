@@ -1,6 +1,5 @@
 import { renderLayerPanel } from "./ui/layerPanel.js";
 import { renderTimeline } from "./ui/timeline.js";
-import { createPreviewWindow } from "./ui/previewWindow.js";
 import {
 	createCompositor,
 	addLayerToComposite,
@@ -15,6 +14,12 @@ import {
 	addLayer,
 	getLayersSortedByZIndex,
 } from "./state/projectState.js";
+import {
+	initTransformOverlay,
+	redrawTransformOverlay,
+	setTransformOverlayChangeHandler,
+	setActiveLayer,
+} from "./ui/transformOverlay.js";
 
 async function exportCurrentFrame(canvas) {
 	const ffmpeg = await initFFmpeg();
@@ -26,11 +31,14 @@ async function exportCurrentFrame(canvas) {
 }
 
 function bootEditor() {
-	const preview = document.getElementById("preview-window");
+	const previewCanvas = document.getElementById("preview-canvas");
 	let hasExportedInitialFrame = false;
+
+	initTransformOverlay();
 
 	addLayer({ id: "layer1", type: "video", zIndex: 0, color: "#0d6efd", opacity: 0.5 });
 	addLayer({ id: "layer2", type: "video", zIndex: 1, color: "#20c997", opacity: 0.5 });
+	setActiveLayer("layer2");
 
 	const renderEditor = () => {
 		const layers = getLayersSortedByZIndex();
@@ -38,41 +46,43 @@ function bootEditor() {
 		renderLayerPanel(renderEditor);
 		renderTimeline(renderEditor);
 
-		if (preview) {
-			preview.textContent = "";
-			const previewWindow = createPreviewWindow();
-			preview.append(previewWindow.root);
+		if (previewCanvas) {
+			previewCanvas.width = 1280;
+			previewCanvas.height = 720;
 
 			const compositor = createCompositor();
 			layers.forEach((layer) => addLayerToComposite(compositor, layer));
 
-			const ctx = previewWindow.canvas.getContext("2d");
+			const ctx = previewCanvas.getContext("2d");
 			if (ctx) {
 				renderCompositeFrame(
 					compositor,
 					ctx,
-					previewWindow.canvas.width,
-					previewWindow.canvas.height
+					previewCanvas.width,
+					previewCanvas.height
 				);
+				redrawTransformOverlay();
 
 				const frame = ctx.getImageData(
 					0,
 					0,
-					previewWindow.canvas.width,
-					previewWindow.canvas.height
+					previewCanvas.width,
+					previewCanvas.height
 				);
 				const model = initBackgroundRemovalModel();
 				const cutout = removeBackgroundFromFrame(model, frame);
 				ctx.putImageData(cutout, 0, 0);
 
 				if (!hasExportedInitialFrame) {
-					void exportCurrentFrame(previewWindow.canvas);
+					void exportCurrentFrame(previewCanvas);
 					hasExportedInitialFrame = true;
 				}
 			}
 
 		}
 	};
+
+	setTransformOverlayChangeHandler(renderEditor);
 
 	renderEditor();
 }
