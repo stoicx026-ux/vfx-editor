@@ -1,6 +1,7 @@
 import { applyMaskToFrame } from "./maskProcessor.js";
 import { applyTransforms } from "./transforms.js";
 import { getProjectState } from "../state/projectState.js";
+import { getInterpolatedValue } from "./keyframes.js";
 
 export function createCompositor() {
 	return {
@@ -32,19 +33,40 @@ export function renderCompositeFrame(compositor, context, width, height) {
 			return;
 		}
 
-		const frame = createLayerFrame(layer, index, width, height);
-		drawLayer(context, layer, frame);
+		const layerFrame = createLayerFrame(layer, index, width, height);
+		drawLayer(context, layer, layerFrame, frame);
 	});
 
 	context.globalAlpha = 1;
 }
 
-export function drawLayer(ctx, layer, frame) {
+export function drawLayer(ctx, layer, imageFrame, timelineFrame) {
 	ctx.save();
 
+	const pos = getInterpolatedValue(layer, "position", timelineFrame);
+	if (pos) {
+		layer.transform.x = pos.x;
+		layer.transform.y = pos.y;
+	}
+
+	const scale = getInterpolatedValue(layer, "scale", timelineFrame);
+	if (scale) {
+		layer.transform.scale = scale.value;
+	}
+
+	const rotation = getInterpolatedValue(layer, "rotation", timelineFrame);
+	if (rotation) {
+		layer.transform.rotation = rotation.value;
+	}
+
+	const opacity = getInterpolatedValue(layer, "opacity", timelineFrame);
+	if (opacity) {
+		layer.opacity = opacity.value;
+	}
+
 	applyTransforms(ctx, layer);
-	ctx.globalAlpha = layer.opacity ?? 0.6;
-	ctx.drawImage(frame, 0, 0);
+	ctx.globalAlpha = layer.opacity;
+	ctx.drawImage(imageFrame, 0, 0);
 
 	applyMaskToFrame(ctx, layer);
 

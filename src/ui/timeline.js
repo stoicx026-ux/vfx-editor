@@ -79,6 +79,7 @@ export function renderTimeline(onTimelineChange) {
 
 		block.appendChild(handle);
 		container.appendChild(block);
+		renderKeyframes(layer);
 	});
 }
 
@@ -161,5 +162,24 @@ export function renderAudioTimeline(onTimelineChange) {
 
 		block.appendChild(handle);
 		container.appendChild(block);
+	});
+}
+
+function renderKeyframes(layer) {
+	const container = document.getElementById("timeline");
+	if (!container) {
+		return;
+	}
+
+	const props = ["position", "scale", "rotation", "opacity"];
+	const frameToPx = 800 / getProjectState().timeline.durationFrames;
+
+	props.forEach((property) => {
+		layer.keyframes[property].forEach((keyframe) => {
+			const dot = document.createElement("div");
+			dot.classList.add("keyframe-dot");
+			dot.style.left = `${keyframe.frame * frameToPx}px`;
+			container.appendChild(dot);
+		});
 	});
 }

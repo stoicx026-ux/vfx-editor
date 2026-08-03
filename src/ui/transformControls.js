@@ -1,4 +1,5 @@
 import { getProjectState } from "../state/projectState.js";
+import { addKeyframe } from "../engine/keyframes.js";
 
 export function createTransformControls(layerId, onChange) {
 	const state = getProjectState();
@@ -52,6 +53,27 @@ export function createTransformControls(layerId, onChange) {
 	container.appendChild(makeLabel("Y", yInput));
 	container.appendChild(makeLabel("Scale", scaleInput));
 	container.appendChild(makeLabel("Rotation", rotationInput));
+	container.appendChild(
+		addKeyframeButton(layer, "position", (currentLayer) => ({
+			x: currentLayer.transform.x,
+			y: currentLayer.transform.y,
+		}))
+	);
+	container.appendChild(
+		addKeyframeButton(layer, "scale", (currentLayer) => ({
+			value: currentLayer.transform.scale,
+		}))
+	);
+	container.appendChild(
+		addKeyframeButton(layer, "rotation", (currentLayer) => ({
+			value: currentLayer.transform.rotation,
+		}))
+	);
+	container.appendChild(
+		addKeyframeButton(layer, "opacity", (currentLayer) => ({
+			value: currentLayer.opacity,
+		}))
+	);
 
 	document.body.appendChild(container);
 }
@@ -63,4 +85,17 @@ function makeLabel(text, input) {
 	wrapper.appendChild(label);
 	wrapper.appendChild(input);
 	return wrapper;
+}
+
+function addKeyframeButton(layer, property, getValueFn) {
+	const button = document.createElement("button");
+	button.textContent = `Add ${property} keyframe`;
+
+	button.onclick = () => {
+		const frame = getProjectState().timeline.currentFrame;
+		const value = getValueFn(layer);
+		addKeyframe(layer, property, frame, value);
+	};
+
+	return button;
 }

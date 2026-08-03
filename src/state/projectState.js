@@ -33,10 +33,16 @@ export function addLayer(layer) {
 		mask: layer.mask || null,
 		backgroundRemoval: layer.backgroundRemoval || null,
 		color: layer.color,
-		opacity: layer.opacity,
+		opacity: layer.opacity || 1,
 		startFrame: layer.startFrame || 0,
 		endFrame: layer.endFrame || state.timeline.durationFrames,
 		visible: layer.visible !== undefined ? layer.visible : true,
+		keyframes: {
+			position: [],
+			scale: [],
+			rotation: [],
+			opacity: [],
+		},
 	});
 }
 
