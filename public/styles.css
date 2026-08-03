@@ -168,6 +168,33 @@ body {
 	cursor: crosshair;
 }
 
+.mask-controls {
+	position: fixed;
+	top: 20px;
+	right: 20px;
+	background: #222;
+	padding: 10px;
+	border-radius: 6px;
+	color: white;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	z-index: 9999;
+}
+
+.mask-controls button {
+	padding: 6px 10px;
+	background: #444;
+	color: white;
+	border: none;
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+.mask-controls input[type="range"] {
+	width: 150px;
+}
+
 .transform-controls {
 	position: fixed;
 	right: 16px;
