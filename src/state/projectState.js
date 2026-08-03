@@ -35,6 +35,13 @@ export function getLayersSortedByZIndex() {
 	return [...state.layers].sort((a, b) => a.zIndex - b.zIndex);
 }
 
+export function normalizeZIndices() {
+	const sorted = getLayersSortedByZIndex();
+	sorted.forEach((layer, index) => {
+		layer.zIndex = index;
+	});
+}
+
 export function moveLayerUp(layerId) {
 	const sorted = getLayersSortedByZIndex();
 	const index = sorted.findIndex((layer) => layer.id === layerId);
@@ -44,9 +51,9 @@ export function moveLayerUp(layerId) {
 
 	const current = sorted[index];
 	const next = sorted[index + 1];
-	const temp = current.zIndex;
-	current.zIndex = next.zIndex;
-	next.zIndex = temp;
+	[current.zIndex, next.zIndex] = [next.zIndex, current.zIndex];
+
+	normalizeZIndices();
 }
 
 export function moveLayerDown(layerId) {
@@ -58,7 +65,7 @@ export function moveLayerDown(layerId) {
 
 	const current = sorted[index];
 	const previous = sorted[index - 1];
-	const temp = current.zIndex;
-	current.zIndex = previous.zIndex;
-	previous.zIndex = temp;
+	[current.zIndex, previous.zIndex] = [previous.zIndex, current.zIndex];
+
+	normalizeZIndices();
 }

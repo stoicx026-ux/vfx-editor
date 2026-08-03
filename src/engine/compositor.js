@@ -1,3 +1,5 @@
+import { applyMaskToFrame } from "./maskProcessor.js";
+
 export function createCompositor() {
 	return {
 		layers: [],
@@ -18,10 +20,16 @@ export function renderCompositeFrame(compositor, context, width, height) {
 	);
 
 	orderedLayers.forEach((layer, index) => {
-		context.fillStyle = layer.color || `hsl(${index * 55} 75% 50%)`;
-		context.globalAlpha = layer.opacity ?? 0.6;
-		context.fillRect(30 + index * 20, 30 + index * 14, width / 2, height / 3);
+		drawLayer(context, layer, index, width, height);
 	});
 
 	context.globalAlpha = 1;
+}
+
+function drawLayer(ctx, layer, index, width, height) {
+	ctx.fillStyle = layer.color || `hsl(${index * 55} 75% 50%)`;
+	ctx.globalAlpha = layer.opacity ?? 0.6;
+	ctx.fillRect(30 + index * 20, 30 + index * 14, width / 2, height / 3);
+
+	applyMaskToFrame(ctx, layer);
 }

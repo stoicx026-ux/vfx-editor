@@ -1,4 +1,3 @@
-import { createMaskEditor } from "./ui/maskEditor.js";
 import { createLayerPanel } from "./ui/layerPanel.js";
 import { createTimeline } from "./ui/timeline.js";
 import { createPreviewWindow } from "./ui/previewWindow.js";
@@ -90,8 +89,6 @@ function bootEditor() {
 				}
 			}
 
-			const maskEditor = createMaskEditor();
-			preview.append(maskEditor);
 		}
 	};
 

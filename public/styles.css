@@ -111,6 +111,16 @@ body {
 	padding: 2px 8px;
 }
 
+.mask-editor-canvas {
+	position: fixed;
+	inset: 0;
+	width: 100vw;
+	height: 100vh;
+	z-index: 1000;
+	background: rgba(5, 8, 12, 0.12);
+	cursor: crosshair;
+}
+
 .timeline-ruler {
 	display: grid;
 	grid-template-columns: repeat(11, minmax(0, 1fr));

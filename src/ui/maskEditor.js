@@ -1,65 +1,71 @@
-import { createEmptyMask, paintMaskCircle } from "../engine/maskProcessor.js";
+import { getProjectState } from "../state/projectState.js";
+import { applyMaskToLayer } from "../engine/maskProcessor.js";
 
-export function createMaskEditor() {
-	const container = document.createElement("div");
-	container.className = "mask-editor";
+let activeLayerId = null;
+let isPainting = false;
+let maskCanvas;
+let maskCtx;
 
-	const title = document.createElement("h2");
-	title.className = "panel-title";
-	title.textContent = "Mask Editor";
+export function openMaskEditor(layerId) {
+	activeLayerId = layerId;
 
-	const canvas = document.createElement("canvas");
-	canvas.width = 640;
-	canvas.height = 360;
-	canvas.className = "mask-canvas";
+	// Accessing state here ensures the editor only opens after project state exists.
+	void getProjectState();
 
-	const ctx = canvas.getContext("2d");
-	const mask = createEmptyMask(canvas.width, canvas.height);
-	let isPainting = false;
-
-	function drawMask() {
-		if (!ctx) {
-			return;
-		}
-
-		const image = ctx.createImageData(mask.width, mask.height);
-		for (let i = 0; i < mask.data.length; i += 1) {
-			const alpha = mask.data[i];
-			const p = i * 4;
-			image.data[p] = 18;
-			image.data[p + 1] = 167;
-			image.data[p + 2] = 255;
-			image.data[p + 3] = alpha;
-		}
-		ctx.putImageData(image, 0, 0);
+	if (maskCanvas) {
+		maskCanvas.remove();
 	}
 
-	function paintFromEvent(event) {
-		const rect = canvas.getBoundingClientRect();
-		const x = Math.round(((event.clientX - rect.left) / rect.width) * canvas.width);
-		const y = Math.round(((event.clientY - rect.top) / rect.height) * canvas.height);
-		paintMaskCircle(mask, x, y, 10, 170);
-		drawMask();
+	maskCanvas = document.createElement("canvas");
+	maskCanvas.width = 1280;
+	maskCanvas.height = 720;
+	maskCanvas.classList.add("mask-editor-canvas");
+
+	maskCtx = maskCanvas.getContext("2d");
+	if (!maskCtx) {
+		return;
 	}
 
-	canvas.addEventListener("pointerdown", (event) => {
+	maskCtx.fillStyle = "rgba(0,0,0,0)";
+	maskCtx.fillRect(0, 0, maskCanvas.width, maskCanvas.height);
+
+	document.body.appendChild(maskCanvas);
+
+	maskCanvas.addEventListener("mousedown", () => {
 		isPainting = true;
-		paintFromEvent(event);
 	});
-
-	canvas.addEventListener("pointermove", (event) => {
-		if (!isPainting) {
-			return;
-		}
-		paintFromEvent(event);
+	maskCanvas.addEventListener("mouseup", () => {
+		isPainting = false;
 	});
-
-	window.addEventListener("pointerup", () => {
+	maskCanvas.addEventListener("mouseleave", () => {
 		isPainting = false;
 	});
 
-	drawMask();
+	maskCanvas.addEventListener("mousemove", (event) => {
+		if (!isPainting) {
+			return;
+		}
 
-	container.append(title, canvas);
-	return container;
+		const rect = maskCanvas.getBoundingClientRect();
+		const x = event.clientX - rect.left;
+		const y = event.clientY - rect.top;
+
+		maskCtx.fillStyle = "rgba(255,255,255,1)";
+		maskCtx.beginPath();
+		maskCtx.arc(x, y, 20, 0, Math.PI * 2);
+		maskCtx.fill();
+	});
+}
+
+export function saveMask() {
+	if (!activeLayerId || !maskCanvas) {
+		return;
+	}
+
+	const maskData = maskCanvas.toDataURL("image/png");
+	applyMaskToLayer(activeLayerId, maskData);
+
+	maskCanvas.remove();
+	maskCanvas = null;
+	activeLayerId = null;
 }
