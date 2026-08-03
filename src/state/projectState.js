@@ -1,6 +1,7 @@
 const state = {
 	projectName: "Untitled Project",
 	layers: [],
+	audioTracks: [],
 	timeline: {
 		fps: 30,
 		currentFrame: 0,
@@ -31,6 +32,16 @@ export function addLayer(layer) {
 		startFrame: layer.startFrame || 0,
 		endFrame: layer.endFrame || state.timeline.durationFrames,
 		visible: layer.visible !== undefined ? layer.visible : true,
+	});
+}
+
+export function addAudioTrack(track) {
+	state.audioTracks.push({
+		id: track.id || `audio-${Date.now()}`,
+		buffer: track.buffer,
+		startFrame: track.startFrame || 0,
+		endFrame: track.endFrame || state.timeline.durationFrames,
+		volume: track.volume || 1,
 	});
 }
 

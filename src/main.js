@@ -1,5 +1,5 @@
 import { renderLayerPanel } from "./ui/layerPanel.js";
-import { renderTimeline } from "./ui/timeline.js";
+import { renderAudioTimeline, renderTimeline } from "./ui/timeline.js";
 import {
 	createCompositor,
 	addLayerToComposite,
@@ -45,6 +45,7 @@ function bootEditor() {
 
 		renderLayerPanel(renderEditor);
 		renderTimeline(renderEditor);
+		renderAudioTimeline(renderEditor);
 
 		if (previewCanvas) {
 			previewCanvas.width = 1280;
