@@ -1,5 +1,7 @@
+import { EASING } from "./easing.js";
+
 export function addKeyframe(layer, property, frame, value) {
-	layer.keyframes[property].push({ frame, ...value });
+	layer.keyframes[property].push({ frame, easing: "linear", ...value });
 	layer.keyframes[property].sort((a, b) => a.frame - b.frame);
 }
 
@@ -28,7 +30,10 @@ export function getInterpolatedValue(layer, property, frame) {
 		const kf2 = keyframes[i + 1];
 
 		if (frame >= kf1.frame && frame <= kf2.frame) {
-			const t = (frame - kf1.frame) / (kf2.frame - kf1.frame);
+			let t = (frame - kf1.frame) / (kf2.frame - kf1.frame);
+
+			const easingFn = EASING[kf2.easing || "linear"] || EASING.linear;
+			t = easingFn(t);
 
 			if (property === "position") {
 				return {

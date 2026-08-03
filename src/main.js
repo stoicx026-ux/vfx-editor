@@ -12,6 +12,7 @@ import {
 import { initFFmpeg, exportFramesToVideo } from "./utils/ffmpeg.js";
 import {
 	addLayer,
+	getProjectState,
 	getLayersSortedByZIndex,
 } from "./state/projectState.js";
 import {
@@ -21,12 +22,17 @@ import {
 	setActiveLayer,
 } from "./ui/transformOverlay.js";
 import { createSnapControls } from "./ui/snapControls.js";
+import { createExportSettingsUI } from "./ui/exportSettings.js";
 
 async function exportCurrentFrame(canvas) {
+	const state = getProjectState();
 	const ffmpeg = await initFFmpeg();
 	const frame = canvas.toDataURL("image/png");
 	const result = await exportFramesToVideo(ffmpeg, [frame], {
 		fileName: "preview-export.mp4",
+		width: state.exportSettings.resolution.width,
+		height: state.exportSettings.resolution.height,
+		fps: state.exportSettings.fps,
 	});
 	return result;
 }
@@ -37,6 +43,7 @@ function bootEditor() {
 
 	initTransformOverlay();
 	createSnapControls();
+	createExportSettingsUI();
 
 	addLayer({ id: "layer1", type: "video", zIndex: 0, color: "#0d6efd", opacity: 0.5 });
 	addLayer({ id: "layer2", type: "video", zIndex: 1, color: "#20c997", opacity: 0.5 });

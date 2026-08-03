@@ -74,6 +74,10 @@ export function createTransformControls(layerId, onChange) {
 			value: currentLayer.opacity,
 		}))
 	);
+	container.appendChild(addEasingButtons(layer, "position"));
+	container.appendChild(addEasingButtons(layer, "scale"));
+	container.appendChild(addEasingButtons(layer, "rotation"));
+	container.appendChild(addEasingButtons(layer, "opacity"));
 
 	document.body.appendChild(container);
 }
@@ -98,4 +102,28 @@ function addKeyframeButton(layer, property, getValueFn) {
 	};
 
 	return button;
+}
+
+function addEasingButtons(layer, property) {
+	const container = document.createElement("div");
+	container.classList.add("easing-controls");
+
+	["linear", "easeIn", "easeOut", "easeInOut"].forEach((type) => {
+		const button = document.createElement("button");
+		button.textContent = type;
+
+		button.onclick = () => {
+			const frame = getProjectState().timeline.currentFrame;
+			const keyframe = layer.keyframes[property].find(
+				(candidate) => candidate.frame === frame
+			);
+			if (keyframe) {
+				keyframe.easing = type;
+			}
+		};
+
+		container.appendChild(button);
+	});
+
+	return container;
 }

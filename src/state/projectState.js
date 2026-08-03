@@ -2,6 +2,11 @@ const state = {
 	projectName: "Untitled Project",
 	layers: [],
 	audioTracks: [],
+	exportSettings: {
+		resolution: { width: 1920, height: 1080 },
+		fps: 30,
+		preset: "1080p30",
+	},
 	snapSettings: {
 		enabled: true,
 		gridSize: 10,
@@ -39,9 +44,13 @@ export function addLayer(layer) {
 		visible: layer.visible !== undefined ? layer.visible : true,
 		solo: false,
 		keyframes: {
+			// { frame, x, y, easing }
 			position: [],
+			// { frame, value, easing }
 			scale: [],
+			// { frame, value, easing }
 			rotation: [],
+			// { frame, value, easing }
 			opacity: [],
 		},
 	});
