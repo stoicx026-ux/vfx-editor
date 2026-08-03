@@ -167,6 +167,36 @@ body {
 	color: var(--text);
 }
 
+#timeline {
+	width: 800px;
+	height: 120px;
+	background: #1e1e1e;
+	border-top: 2px solid #333;
+	position: relative;
+	padding: 10px;
+	overflow: hidden;
+}
+
+.timeline-block {
+	position: absolute;
+	height: 40px;
+	background: #3a3a3a;
+	border: 1px solid #555;
+	border-radius: 4px;
+	cursor: grab;
+	top: 40px;
+}
+
+.timeline-block .resize-handle {
+	width: 10px;
+	height: 100%;
+	background: #777;
+	position: absolute;
+	right: 0;
+	top: 0;
+	cursor: ew-resize;
+}
+
 .timeline-ruler {
 	display: grid;
 	grid-template-columns: repeat(11, minmax(0, 1fr));

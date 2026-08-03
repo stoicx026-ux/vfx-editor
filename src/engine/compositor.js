@@ -1,5 +1,6 @@
 import { applyMaskToFrame } from "./maskProcessor.js";
 import { applyTransforms } from "./transforms.js";
+import { getProjectState } from "../state/projectState.js";
 
 export function createCompositor() {
 	return {
@@ -19,8 +20,14 @@ export function renderCompositeFrame(compositor, context, width, height) {
 	const orderedLayers = [...compositor.layers].sort(
 		(a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0)
 	);
+	const state = getProjectState();
+	const frame = state.timeline.currentFrame;
 
 	orderedLayers.forEach((layer, index) => {
+		if (frame < layer.startFrame || frame > layer.endFrame) {
+			return;
+		}
+
 		const frame = createLayerFrame(layer, index, width, height);
 		drawLayer(context, layer, frame);
 	});

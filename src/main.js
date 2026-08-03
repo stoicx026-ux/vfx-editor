@@ -1,5 +1,5 @@
 import { renderLayerPanel } from "./ui/layerPanel.js";
-import { createTimeline } from "./ui/timeline.js";
+import { renderTimeline } from "./ui/timeline.js";
 import { createPreviewWindow } from "./ui/previewWindow.js";
 import {
 	createCompositor,
@@ -26,9 +26,7 @@ async function exportCurrentFrame(canvas) {
 }
 
 function bootEditor() {
-	const layerPanel = document.getElementById("layer-panel");
 	const preview = document.getElementById("preview-window");
-	const timeline = document.getElementById("timeline");
 	let hasExportedInitialFrame = false;
 
 	addLayer({ id: "layer1", type: "video", zIndex: 0, color: "#0d6efd", opacity: 0.5 });
@@ -38,6 +36,7 @@ function bootEditor() {
 		const layers = getLayersSortedByZIndex();
 
 		renderLayerPanel(renderEditor);
+		renderTimeline(renderEditor);
 
 		if (preview) {
 			preview.textContent = "";
@@ -76,11 +75,6 @@ function bootEditor() {
 	};
 
 	renderEditor();
-
-	if (timeline) {
-		timeline.textContent = "";
-		timeline.append(createTimeline());
-	}
 }
 
 bootEditor();

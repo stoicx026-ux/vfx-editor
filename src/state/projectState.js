@@ -28,6 +28,8 @@ export function addLayer(layer) {
 		backgroundRemoval: layer.backgroundRemoval || null,
 		color: layer.color,
 		opacity: layer.opacity,
+		startFrame: layer.startFrame || 0,
+		endFrame: layer.endFrame || state.timeline.durationFrames,
 	});
 }
 
