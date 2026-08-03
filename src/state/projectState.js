@@ -17,5 +17,48 @@ export function setProjectName(name) {
 }
 
 export function addLayer(layer) {
-	state.layers.push(layer);
+	const zIndex =
+		typeof layer.zIndex === "number" ? layer.zIndex : state.layers.length;
+	state.layers.push({
+		id: layer.id || `layer-${Date.now()}`,
+		type: layer.type || "video",
+		zIndex,
+		transform: layer.transform || { x: 0, y: 0, scale: 1, rotation: 0 },
+		mask: layer.mask || null,
+		backgroundRemoval: layer.backgroundRemoval || null,
+		color: layer.color,
+		opacity: layer.opacity,
+	});
+}
+
+export function getLayersSortedByZIndex() {
+	return [...state.layers].sort((a, b) => a.zIndex - b.zIndex);
+}
+
+export function moveLayerUp(layerId) {
+	const sorted = getLayersSortedByZIndex();
+	const index = sorted.findIndex((layer) => layer.id === layerId);
+	if (index === -1 || index === sorted.length - 1) {
+		return;
+	}
+
+	const current = sorted[index];
+	const next = sorted[index + 1];
+	const temp = current.zIndex;
+	current.zIndex = next.zIndex;
+	next.zIndex = temp;
+}
+
+export function moveLayerDown(layerId) {
+	const sorted = getLayersSortedByZIndex();
+	const index = sorted.findIndex((layer) => layer.id === layerId);
+	if (index <= 0) {
+		return;
+	}
+
+	const current = sorted[index];
+	const previous = sorted[index - 1];
+	const temp = current.zIndex;
+	current.zIndex = previous.zIndex;
+	previous.zIndex = temp;
 }

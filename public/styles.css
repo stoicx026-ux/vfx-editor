@@ -92,6 +92,23 @@ body {
 	border: 1px solid var(--border);
 	background: #121a25;
 	font-size: 0.9rem;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.layer-controls {
+	display: inline-flex;
+	gap: 6px;
+}
+
+.layer-control-btn {
+	border: 1px solid var(--border);
+	background: #243247;
+	color: var(--text);
+	border-radius: 4px;
+	cursor: pointer;
+	padding: 2px 8px;
 }
 
 .timeline-ruler {
