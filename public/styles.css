@@ -81,3 +81,18 @@ body {
 	background: #121a25;
 	font-size: 0.9rem;
 }
+
+.timeline-ruler {
+	display: grid;
+	grid-template-columns: repeat(11, minmax(0, 1fr));
+	gap: 6px;
+}
+
+.timeline-tick {
+	text-align: center;
+	padding: 8px 0;
+	border-radius: 6px;
+	border: 1px solid var(--border);
+	font-size: 0.8rem;
+	background: #121a25;
+}
